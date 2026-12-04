@@ -12,11 +12,10 @@ class RarityBase(BaseSchema):
         pattern=r"^#[0-9A-Fa-f]{6}$",
         description="HEX-код цвета в формате #RRGGBB"
     )
-    weight: int = Field(default=DEFAULT_WEIGHT, ge=0, description="Вес выпадения")
 
 
 class RarityCreate(RarityBase):
-    pass
+    weight: int = Field(default=DEFAULT_WEIGHT, ge=0, description="Вес выпадения")
 
 
 class RarityUpdate(BaseSchema):
@@ -25,5 +24,9 @@ class RarityUpdate(BaseSchema):
     weight: Optional[int] = Field(None, ge=0)
 
 
-class RarityRead(RarityBase):
+class RarityRead(RarityCreate):
+    id: int
+
+
+class RarityShort(RarityBase):
     id: int

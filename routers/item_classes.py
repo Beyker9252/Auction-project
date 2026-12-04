@@ -12,7 +12,11 @@ from schemas import BaseResponse, ItemClassCreate, ItemClassUpdate, ItemClassRea
 
 router = APIRouter(prefix="/item_classes", tags=["Item Classes"])
 
-@router.get("/", response_model=BaseResponse[ItemClassRead])
+@router.get(
+    "/ADMIN/",
+    response_model=BaseResponse[ItemClassRead],
+    dependencies=[Depends(get_current_admin)]
+)
 def get_item_classes(db: Annotated[Session, Depends(get_db)]):
     item_classes = db.scalars(select(ItemClass).order_by(ItemClass.id)).all()
     return {
@@ -21,8 +25,12 @@ def get_item_classes(db: Annotated[Session, Depends(get_db)]):
     }
 
 
-@router.get("/{item_class_id}", response_model=ItemClassRead)
-def get_item_classes_by_id(item_class_id: int, db: Annotated[Session, Depends(get_db)]):
+@router.get(
+    "/ADMIN/{item_class_id}",
+    response_model=ItemClassRead,
+    dependencies=[Depends(get_current_admin)]
+)
+def get_item_class_by_id(item_class_id: int, db: Annotated[Session, Depends(get_db)]):
     item_class = db.scalar(select(ItemClass).where(ItemClass.id == item_class_id))
     if not item_class:
         raise HTTPException(
@@ -33,7 +41,7 @@ def get_item_classes_by_id(item_class_id: int, db: Annotated[Session, Depends(ge
 
 
 @router.post(
-    "/",
+    "/ADMIN/",
     response_model=ItemClassRead,
     status_code=status.HTTP_201_CREATED,
     dependencies=[Depends(get_current_admin)]
@@ -55,7 +63,7 @@ def create_item_class(item_class_data: ItemClassCreate, db: Annotated[Session, D
 
 
 @router.patch(
-    "/{item_class_id}",
+    "/ADMIN/{item_class_id}",
     response_model=ItemClassRead,
     dependencies=[Depends(get_current_admin)]
 )
@@ -88,7 +96,7 @@ def update_item_class(
 
 
 @router.delete(
-    "/{item_class_id}",
+    "/ADMIN/{item_class_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     dependencies=[Depends(get_current_admin)]
 )

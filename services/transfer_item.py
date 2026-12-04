@@ -1,6 +1,7 @@
+from typing import Optional
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
-from app.models import Inventory
+from app.models import Inventory, History
 
 
 def add_item_to_inventory(
@@ -69,3 +70,22 @@ def transfer_item(
 
     remove_item_from_inventory(db, from_user_id, item_id, quantity, is_transferable=True)
     add_item_to_inventory(db, to_user_id, item_id, quantity, is_transferable=True)
+
+
+def record_history(
+    db: Session,
+    item_id: str,
+    seller_id: Optional[str] = None,
+    buyer_id: Optional[str] = None,
+    quantity: int = 1,
+) -> None:
+    records = [
+        History(
+            item_id=item_id,
+            seller_id=seller_id,
+            buyer_id=buyer_id,
+            amount=0,
+        )
+        for _ in range(quantity)
+    ]
+    db.add_all(records)

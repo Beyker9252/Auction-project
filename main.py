@@ -5,22 +5,31 @@ from fastapi.staticfiles import StaticFiles
 
 from app.database import engine
 from app.models import Base
-from routers import groups, item_classes, users
+from routers import groups, item_classes, rarities, items, users, profiles, inventory, history, lots, messages, notifications
 from services.auction import auction_background_worker
-
+from services.history_service import history_background_worker
+from services.notification_service import NotificationService
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
-    worker_task = asyncio.create_task(auction_background_worker())
+    auction_task = asyncio.create_task(auction_background_worker())
+    history_task = asyncio.create_task(history_background_worker())
+    cleanup_task = asyncio.create_task(NotificationService.periodic_cleanup())
     yield
 
-    worker_task.cancel()
+    for task in (auction_task, history_task):
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+
+    cleanup_task.cancel()
     try:
-        await worker_task
+        await cleanup_task
     except asyncio.CancelledError:
         pass
-
 
 app = FastAPI(
     title="Торговая площадка",
@@ -32,15 +41,15 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 app.include_router(groups.router)
 app.include_router(item_classes.router)
-#app.include_router(rarities.router)
-#app.include_router(items.router)
+app.include_router(rarities.router)
+app.include_router(items.router)
 app.include_router(users.router)
-# app.include_router(profiles.router)
-# app.include_router(inventory.router)
-# app.include_router(history.router)
-# app.include_router(lot.router)
-# app.include_router(messages.router)
-# app.include_router(notifications.router)
+app.include_router(profiles.router)
+app.include_router(inventory.router)
+app.include_router(history.router)
+app.include_router(lots.router)
+app.include_router(messages.router)
+app.include_router(notifications.router)
 
 
 @app.get("/", tags=["Root"])

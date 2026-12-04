@@ -16,8 +16,3 @@ class ProfileRead(BaseSchema): # Облегченная схема для шап
     avatar: str
     about: Optional[str] = None
     registered_at: datetime
-
-
-class ProfileMe(ProfileRead):
-    balance: int = Field(ge=0)
-

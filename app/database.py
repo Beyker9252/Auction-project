@@ -8,7 +8,7 @@ DB_URL = f"sqlite:///{DB_PATH}"
 engine = create_engine(
     DB_URL,
     connect_args={"check_same_thread": False},
-    echo=True
+    echo=False
 )
 
 # Каскадное удаления в БД

@@ -74,6 +74,7 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(32), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     last_gift: Mapped[Optional[datetime]] = mapped_column()
+    balance: Mapped[int] = mapped_column(default=0)
     
     profile: Mapped["Profile"] = relationship(
         back_populates="user", uselist=False, cascade="all, delete-orphan"
@@ -97,10 +98,8 @@ class User(Base):
 class Profile(Base):
     __tablename__ = "profiles"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), unique=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     registered_at: Mapped[datetime] = mapped_column(server_default=text("(datetime('now'))"))
-    balance: Mapped[int] = mapped_column(default=0)
     about: Mapped[Optional[str]] = mapped_column(String(500))
     avatar: Mapped[str] = mapped_column(String(255), default=DEFAULT_AVATAR_PATH)
 
@@ -164,23 +163,23 @@ class Lot(Base):
     )
 
 
+class Message(Base):
+    __tablename__ = "messages"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    head: Mapped[Optional[str]] = mapped_column(String(64))
+    body: Mapped[str] = mapped_column(String(255))
+
+
 class Notification(Base):
     __tablename__ = "notifications"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[str] = mapped_column(String(8), ForeignKey("users.id"))
-    message_id: Mapped[int] = mapped_column(ForeignKey("messages.id"))
+    message_id: Mapped[str] = mapped_column(String(64), ForeignKey("messages.id", ondelete="RESTRICT"))
     date: Mapped[datetime] = mapped_column(server_default=text("(datetime('now'))"))
     has_read: Mapped[bool] = mapped_column(default=False)
     values: Mapped[Optional[dict]] = mapped_column(JSON) # Значения для разных типов уведомлений (сумма сделок, юзернеймы и т.п.)
 
     user: Mapped["User"] = relationship(back_populates="notifications")
     message: Mapped["Message"] = relationship()
-
-
-class Message(Base):
-    __tablename__ = "messages"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    head: Mapped[Optional[str]] = mapped_column(String(64))
-    body: Mapped[str] = mapped_column(String(255))

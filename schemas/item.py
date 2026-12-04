@@ -1,9 +1,9 @@
-from typing import Optional, Literal
+from typing import Optional, Literal, TYPE_CHECKING
 from pydantic import Field, model_validator
 #from enum import Enum
 
 from .base import BaseSchema
-from .rarity import RarityRead
+from .rarity import RarityShort
 from .item_class import ItemClassRead
 from config import ItemType, DEFAULT_ICON_PATH, ID_PATTERN
 
@@ -43,13 +43,12 @@ class ItemBase(BaseSchema):
 class ItemCreate(ItemBase):
     @model_validator(mode="after")
     def validate_coupon_properties(self) -> "ItemCreate":
-        if self.item_type == ItemType.currency_coupon:
+        if self.item_type == ItemType.CURRENCY_COUPON:
             if not self.properties or "amount" not in self.properties:
                 raise ValueError("Для купона в properties обязательно поле 'amount'")
             amount = self.properties["amount"]
             if not isinstance(amount, int) or amount <=0:
                 raise ValueError("Поле 'amount' должно быть натуральным числом")
-            self.is_usable = True
         return self
 
 
@@ -65,8 +64,6 @@ class ItemUpdate(BaseSchema):
 
 class ItemRead(ItemBase):
     id: str = Field(pattern=ID_PATTERN)
-    rarity: RarityRead
-    item_class: ItemClassRead
     is_usable: bool
     icon: str = Field(max_length=255)
 
@@ -74,9 +71,19 @@ class ItemRead(ItemBase):
 class ItemShort(BaseSchema):
     id: str = Field(pattern=ID_PATTERN)
     name: str = Field(min_length=1, max_length=100)
-    rarity: RarityRead
+    rarity: RarityShort
     icon: str = Field(max_length=255)
 
+class ItemDetail(BaseSchema):
+    name: str = Field(min_length=1, max_length=100)
+    rarity: RarityShort
+    item_class: ItemClassRead
+    description: Optional[str] = Field(None, max_length=255)
+    properties: Optional[dict[str, str | int | float]] = Field(
+        None, description="Характеристики в формате JSON"
+    )
+    icon: str = Field(max_length=255)
+    price_history: list["PriceChartPoint"]
 
 class ItemFilterParams(BaseSchema):
     search: Optional[str] = None
@@ -84,3 +91,7 @@ class ItemFilterParams(BaseSchema):
     group_ids: Optional[list[int]] = None
     item_class_ids: Optional[list[int]] = None
     sort_order: Literal["asc", "desc"] = "asc"
+
+
+from .history import PriceChartPoint
+ItemDetail.model_rebuild()

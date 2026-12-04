@@ -8,24 +8,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from core.security import get_current_user
-from database import get_db
+from app.database import get_db
 from app.models import Profile, User
-from schemas import ProfileRead, ProfileUpdate
-from config import DEFAULT_AVATAR_PATH, GIFT_COOLDOWN_HOURS, GIFT_REWARD_AMOUNT, AVATAR_DIR
+from schemas import ProfileUpdate, ProfileRead
+from config import DEFAULT_AVATAR_PATH, GIFT_COOLDOWN, AVATAR_DIR
 
 
 router = APIRouter(prefix="/profiles", tags=["Profiles"])
 
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
-
 """
-@router.get("/me", response_model=ProfileRead)
-def get_my_profile(current_user: Annotated[User, Depends(get_current_user)]):
-    return current_user.profile
-"""
-
 @router.get("/{user_id}", response_model=ProfileRead)
-def get_user_profile(user_id: str, db: Annotated[Session, Depends(get_db)]):
+def get_profile_by_id(user_id: str, db: Annotated[Session, Depends(get_db)]):
     profile = db.scalar(select(Profile).where(Profile.user_id == user_id))
     if not profile:
         raise HTTPException(
@@ -33,6 +27,7 @@ def get_user_profile(user_id: str, db: Annotated[Session, Depends(get_db)]):
             detail="Профиль пользователя не найден"
         )
     return profile
+"""
 
 @router.patch("/me", response_model=ProfileRead)
 def update_my_profile(
@@ -49,6 +44,7 @@ def update_my_profile(
     db.commit()
     db.refresh(profile)
     return profile
+
 
 @router.post("/me/avatar", response_model=ProfileRead)
 def upload_avatar(
@@ -73,7 +69,6 @@ def upload_avatar(
     profile = current_user.profile
     old_avatar = profile.avatar
 
-    # Удаляем старый файл, если он не стандартный
     if old_avatar and old_avatar != DEFAULT_AVATAR_PATH and os.path.exists(old_avatar):
         try:
             os.remove(old_avatar)
@@ -85,28 +80,22 @@ def upload_avatar(
     db.refresh(profile)
     return profile
 
-@router.post("/me/gift", response_model=ProfileRead)
-def claim_gift(
+
+@router.delete("/me/avatar", response_model=ProfileRead)
+def delete_avatar(
     current_user: Annotated[User, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)]
+    db: Annotated[Session, Depends(get_db)],
 ):
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
-    cooldown = timedelta(hours=GIFT_COOLDOWN_HOURS)
+    profile = current_user.profile
+    old_avatar = profile.avatar
 
-    if current_user.last_gift is not None:
-        next_gift_time = current_user.last_gift + cooldown
-        if now < next_gift_time:
-            seconds_left = int((next_gift_time - now).total_seconds())
-            hours, remainder = divmod(seconds_left, 3600)
-            minutes = (remainder // 60) + 1
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Подарок будет доступен через {hours} ч. {minutes} мин."
-            )
+    if old_avatar and old_avatar != DEFAULT_AVATAR_PATH and os.path.exists(old_avatar):
+        try:
+            os.remove(old_avatar)
+        except OSError:
+            pass
 
-    current_user.last_gift = now
-    current_user.profile.balance += GIFT_REWARD_AMOUNT
-
+    profile.avatar = DEFAULT_AVATAR_PATH.replace("\\", "/")
     db.commit()
-    db.refresh(current_user.profile)
-    return current_user.profile
+    db.refresh(profile)
+    return profile

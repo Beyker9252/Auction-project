@@ -7,22 +7,25 @@ from sqlalchemy.exc import IntegrityError
 from app.database import get_db
 from app.models import Group
 from core.security import get_current_admin
-from schemas import BaseResponse, GroupCreate, GroupUpdate, GroupRead, GroupWithClasses
+from schemas import BaseResponse, GroupCreate, GroupUpdate, GroupRead, GroupWithClasses, GroupResponse
 
 
 router = APIRouter(prefix="/groups", tags=["Groups"])
 
-@router.get("/with-classes", response_model=BaseResponse[GroupWithClasses])
+@router.get("/with-classes", response_model=GroupResponse)
 def get_groups_with_classes(db: Annotated[Session, Depends(get_db)]):
-    stmt = (select(Group).options(selectinload(Group.item_class)).order_by(Group.id))
-    groups = db.scalars(stmt).all()
+    selection = (select(Group).options(selectinload(Group.item_class)).order_by(Group.id))
+    groups = db.scalars(selection).all()
     return {
-        "total": len(groups),
         "items": groups
     }
 
 
-@router.get("/", response_model=BaseResponse[GroupRead])
+@router.get(
+    "/ADMIN",
+    response_model=BaseResponse[GroupRead],
+    dependencies=[Depends(get_current_admin)]
+)
 def get_groups(db: Annotated[Session, Depends(get_db)]):
     groups = db.scalars(select(Group).order_by(Group.id)).all()
     return {
@@ -31,7 +34,11 @@ def get_groups(db: Annotated[Session, Depends(get_db)]):
     }
 
 
-@router.get("/{group_id}", response_model=GroupRead)
+@router.get(
+    "/ADMIN/{group_id}",
+    response_model=GroupRead,
+    dependencies=[Depends(get_current_admin)]
+)
 def get_group_by_id(group_id: int, db: Annotated[Session, Depends(get_db)]):
     group = db.scalar(select(Group).where(Group.id == group_id))
     if not group:
@@ -43,7 +50,7 @@ def get_group_by_id(group_id: int, db: Annotated[Session, Depends(get_db)]):
 
 
 @router.post(
-    "/",
+    "/ADMIN",
     response_model=GroupRead,
     status_code=status.HTTP_201_CREATED,
     dependencies=[Depends(get_current_admin)]
@@ -58,7 +65,7 @@ def create_group(group_data: GroupCreate, db: Annotated[Session, Depends(get_db)
 
 
 @router.patch(
-    "/{group_id}",
+    "/ADMIN{group_id}",
     response_model=GroupRead,
     dependencies=[Depends(get_current_admin)]
 )
@@ -84,7 +91,7 @@ def update_group(
 
 
 @router.delete(
-    "/{group_id}",
+    "/ADMIN/{group_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     dependencies=[Depends(get_current_admin)]
 )

@@ -1,40 +1,52 @@
-from typing import Optional
-from pydantic import Field
+from typing import List, Literal, Optional
+from pydantic import Field, model_validator
 
-from .base import BaseSchema
-from .item import ItemRead
-from .lot import LotRead
 from config import ID_PATTERN
+from .base import BaseSchema
+from .item import ItemShort, ItemDetail
 
-"""
-class InventoryBase(BaseSchema):
+
+class InventorySlot(BaseSchema):
+    id: int
+    item: ItemShort
+
+
+class InventorySlotDetail(BaseSchema):
+    id: int
+    is_transferable: bool
+    item: ItemDetail
+
+
+class InventoryManageRequest(BaseSchema):
+    action: Literal["add", "remove"]
     user_id: str = Field(pattern=ID_PATTERN)
     item_id: str = Field(pattern=ID_PATTERN)
-    is_transferable: bool = Field(default=True)
-    quantity: int = Field(default=1, ge=1, description="Количество предметов")
+    quantity: int = Field(default=1, ge=1)
+    is_transferable: bool = Field(default=False)
 
-class InventoryUpdate(BaseSchema):
-    is_transferable: Optional[bool] = None
-    quantity: Optional[int] = Field(None, ge=1)
 
-class InventoryRead(InventoryBase):
-    id: int
-"""
-
-class InventoryItemRead(BaseSchema):
-    id: int
-    item: ItemRead
-    #quantity: int = Field(gt=0)
+class SlotTransferableUpdate(BaseSchema):
     is_transferable: bool
+    quantity: int = Field(default=1, ge=1)
 
 
-class InventoryUserResponse(BaseSchema):
-    active_lots: list[LotRead]
-    items: list[InventoryItemRead]
-
-
-class ItemUseResponse(BaseSchema):
+class UseItemResponse(BaseSchema):
     detail: str
-    reward_item: Optional[ItemRead] = None
-    added_balance: Optional[int] = None # Если активировать купон
-    new_balance: int
+    dropped_item: Optional[ItemShort] = None
+
+"""
+class InventoryList(BaseSchema):
+    items: List[InventorySlot]
+
+    @model_validator(mode="before")
+    @classmethod
+    def expand_quantities(cls, data):
+        # Если передали напрямую list[Inventory] из SQLAlchemy
+        if isinstance(data, list):
+            expanded = []
+            for row in data:
+                qty = getattr(row, "quantity", 1)
+                expanded.extend([row] * qty)
+            return {"items": expanded}
+        return data
+"""

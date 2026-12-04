@@ -21,7 +21,10 @@ class GroupRead(GroupBase):
     id: int
 
 
-class GroupWithClasses(GroupBase):
-    id: int
-    name: str
-    item_class: list[ItemClassRead] = []
+class GroupWithClasses(GroupRead):
+    item_class: list[ItemClassRead]
+
+
+class GroupResponse(BaseSchema):
+    items: list[GroupWithClasses]
+
