@@ -38,7 +38,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Торговая площадка",
     description="Веб приложение - торговая площадка",
-    version="1.0.4",
+    version="1.0.5",
     lifespan=lifespan
 )
 origins = [
@@ -53,7 +53,8 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"]
 )
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
 
 app.include_router(groups.router)
 app.include_router(item_classes.router)
@@ -74,11 +75,7 @@ if os.path.exists(FRONTEND_DIST):
 
     @app.get("/{full_path:path}")
     async def serve_spa(full_path: str):
-        file_path = os.path.join(FRONTEND_DIST, full_path)
-        if os.path.isfile(file_path):
+        file_path = os.path.abspath(os.path.join(FRONTEND_DIST, full_path))
+        if file_path.startswith(FRONTEND_DIST + os.sep) and os.path.isfile(file_path):
             return FileResponse(file_path)
-        return FileResponse(os.path.join(FRONTEND_DIST, "index.html"))
 
-@app.get("/", tags=["Root"])
-def root():
-    return {"message": "API работает. Документация доступна по адресу /docs"}

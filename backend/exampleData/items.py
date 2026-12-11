@@ -1,3 +1,97 @@
+# Поле id можно не заполнять - база данных создаст его автоматически
+# Поле is_usable заполняется автоматически на основе значения поля item_type. Не заполнять вручную
+# Поле icon можно не заполнять - база данных будет использовать стандартную иконку по пути backend/static/icons/default.jpeg
+
+# !ВАЖНО! У предметов типа currency_coupon в properties обязательно должно быть указано поле "amount": <сумма>, иначе купон не будет создан
+
+
+
+# Поле id представляет собой последовательность случайных символов латинского алфавита в нижнем регистре и цифр в количестве 8 штук
+
+# Поле icon заполняется именем иконки из директории backend/exampleData/icons/<my_icon>
+
+# Поле item_type отвечает за логику взаимодействия с предметом, заполнять следует только указанными типами:
+
+# 1. "regular" - простой предмет, недоступный для использования. Выступает товаром для торговли
+# 2. "item_case" - предмет, доступный для использования. При взаимодействии создает в инвентаре пользователя предмет типа regular (шанс выпадения зависит от параметра weight его редкости)
+# 3. "currency_case" - предмет, доступный для использования. При взаимодействии создает в инвентаре пользователя предмет типа currency_coupon (шанс выпадения зависит от параметра weight его редкости)
+# 4. "currency_coupon" - предмет, доступный для использованияю При взаимодействии начисляет на баланс пользователя сумму, указанную в поле "properties": {"amount": <сумма>}. 
+
+
+
+# Шаблон создания предмета типа regular:
+"""
+    {
+        "id": "0itemid0"
+        "item_type": "regular", # Только такое заполнение
+        "name": "item_regular_name",
+        "rarity_id": 1,
+        "item_class_id": 1,
+        "description": "Item description here",
+        "properties": {
+            "property 1": "value 1",
+            "property 2": "valuee 3",
+            "property 3": "valuee 3",
+        },
+        "icon": "icon_name"
+    }
+"""
+
+# Шаблон создания предмета типа item_case:
+"""
+    {
+        "id": "0itemid0"
+        "item_type": "item_case", # Только такое заполнение
+        "name": "item_case_name",
+        "rarity_id": 1,
+        "item_class_id": 1,
+        "description": "Item case description here",
+        "properties": {
+            "property 1": "value 1",
+            "property 2": "value 3",
+            "property 3": "value 3",
+        },
+        "icon": "icon_name"
+    }
+"""
+
+# Шаблон создания предмета типа currency_case:
+"""
+    {
+        "id": "0itemid0"
+        "item_type": "currency_case", # Только такое заполнение
+        "name": "currency_case_name",
+        "rarity_id": 1,
+        "item_class_id": 1,
+        "description": "Currency case description here",
+        "properties": {
+            "property 1": "value 1",
+            "property 2": "value 3",
+            "property 3": "value 3",
+        },
+        "icon": "icon_name"
+    }
+"""
+
+# Шаблон создания предмета типа currency_coupon:
+"""
+    {
+        "id": "0itemid0"
+        "item_type": "currency_coupon", # Только такое заполнение
+        "name": "currency_coupon_name",
+        "rarity_id": 1,
+        "item_class_id": 1,
+        "description": "Currency coupon description here",
+        "properties": {
+            "amount": "1000" # Обязательно поле
+            "property 1": "value 1",
+            "property 2": "value 3",
+            "property 3": "value 3",
+        },
+        "icon": "icon_name"
+    }
+"""
+
 ITEMS_DATA = [
     {
         "item_type": "regular",
