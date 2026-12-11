@@ -78,4 +78,5 @@ if os.path.exists(FRONTEND_DIST):
         file_path = os.path.abspath(os.path.join(FRONTEND_DIST, full_path))
         if file_path.startswith(FRONTEND_DIST + os.sep) and os.path.isfile(file_path):
             return FileResponse(file_path)
+        return FileResponse(os.path.join(FRONTEND_DIST, "insex.html"))
 
