@@ -1,0 +1,54 @@
+import { useState, type FormEvent } from 'react'
+import { Navigate } from 'react-router'
+import { authApi } from '../api/endpoints.ts'
+import { useAuth } from '../auth/AuthContext.tsx'
+import { errorMessage } from '../utils/format.ts'
+
+export default function RegisterPage() {
+  const { me, login } = useAuth()
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [passconf, setPassconf] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  // после регистрации выполняется вход и открывается свой профиль
+  if (me) return <Navigate to={`/profile/${me.id}`} replace />
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    if (password !== passconf) return setError('Пароли не совпадают')
+    setBusy(true)
+    setError('')
+    try {
+      await authApi.register(username.trim(), password, passconf)
+      await login(username.trim(), password)
+    } catch (e) {
+      setError(errorMessage(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form onSubmit={submit}>
+      <h1>Регистрация</h1>
+      <label>
+        Никнейм
+        <input value={username} onChange={(e) => setUsername(e.target.value)} minLength={3} maxLength={32} autoComplete="username" required />
+      </label>
+      <label>
+        Пароль
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={4} maxLength={128} autoComplete="new-password" required />
+      </label>
+      <label>
+        Повтор пароля
+        <input type="password" value={passconf} onChange={(e) => setPassconf(e.target.value)} minLength={4} maxLength={128} autoComplete="new-password" required />
+      </label>
+      {error && <p role="alert">{error}</p>}
+      <button type="submit" disabled={busy}>
+        Зарегистрироваться
+      </button>
+    </form>
+  )
+}

@@ -1,0 +1,7 @@
+/*
+ * Tailwind подключён без preflight (сброса стилей браузера): пока оформления нет,
+ * кнопки, списки и заголовки должны оставаться различимыми.
+ * Когда начнёте стилизацию, замените две строки ниже на: @import "tailwindcss";
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
