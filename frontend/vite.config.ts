@@ -4,6 +4,13 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  //Порт зафиксирован: бекэнд разрешает только localhost:5173 и 127.0.0.1:5173
-  server: { port: 5173, strictPort: true },
+  server: {
+    port: 5173,
+    strictPort: true,
+    proxy: {
+      //API-запросы перенаправлены на бэкенд в режиме разработки
+      '/api': 'http://127.0.0.1:8000',
+      '/static': 'http://127.0.0.1:8000',
+    },
+  },
 })

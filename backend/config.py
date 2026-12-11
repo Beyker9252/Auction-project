@@ -17,7 +17,7 @@ GIFT_COOLDOWN = 2 #hours
 BACKGROUND_WORKER_COOLDOWN = 5 #seconds
 HISTORY_WORKER_COOLDOWN = 6 #hours
 
-SECRET_KEY = "generate-your-custom-secret-key"
+SECRET_KEY = "generate-your-custom-secret-key-like-this-one:"
 # SECRET_KEY = "3515da76f9cd6fefbc302548947520aea57864bd873730b35ffc964eec359424"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_TIME = 7 * 60 * 24 # 7 дней

@@ -15,7 +15,7 @@ export default function HomePage() {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [message, setMessage] = useState('')
 
-  const sortBy = sort.key
+  const sortBy = (sort.key === 'item_class' || sort.key === 'rarity') ? undefined : sort.key
   const sortOrder: SortOrder = sort.asc[sort.key] ? 'asc' : 'desc'
 
   const lots = useLoad(
