@@ -4,7 +4,7 @@ import { lotApi } from '../api/endpoints.ts'
 import { useAuth } from '../auth/AuthContext.tsx'
 import { useLoad } from '../hooks/useLoad.ts'
 import type { Lot, LotDetail } from '../types.ts'
-import { errorMessage, parsePrice } from '../utils/format.ts'
+import { errorMessage, formatMoney, parsePrice } from '../utils/format.ts'
 import ItemDetails from './ItemDetails.tsx'
 
 interface Props {
@@ -35,23 +35,53 @@ export default function LotDetails({ lot, onDone }: Props) {
     void reload()
   }
 
-  if (error) return <p role="alert">{error}</p>
-  if (!data) return <p>Загрузка…</p>
+  if (error) {
+    return (
+      <p role="alert" className="bg-red-950/50 border border-red-800/60 text-red-300 px-3 py-2 rounded-lg text-xs">
+        {error}
+      </p>
+    )
+  }
+
+  if (!data) {
+    return <div className="py-12 text-center text-zinc-500 text-sm">Загрузка…</div>
+  }
 
   const canTrade = me !== null && me.id !== data.seller.id
   const leading = Boolean(me && data.bidder_id === me.id)
 
   return (
     <ItemDetails item={data.item}>
-      <p>
-        Продавец: <Link to={`/profile/${data.seller.id}`}>{data.seller.username}</Link>
-      </p>
-      {canTrade && <TradeForm lot={data} leading={leading} onDone={handleTradeDone} />}
-      {me?.id === data.seller.id && (
-        <button type="button" disabled={busy} onClick={cancel}>
-          Отменить лот
-        </button>
-      )}
+      <div className="mt-2 pt-3 border-t border-zinc-800/80 flex flex-col gap-3">
+        <div className="flex items-center justify-between text-xs bg-[#0e0f11] border border-zinc-800/80 rounded-xl px-3.5 py-2.5">
+          <span className="text-zinc-500">Продавец:</span>
+          <Link
+            to={`/profile/${data.seller.id}`}
+            className="font-medium text-zinc-200 hover:text-amber-400 transition"
+          >
+            {data.seller.username}
+          </Link>
+        </div>
+
+        {leading && (
+          <div className="bg-emerald-950/40 border border-emerald-800/60 text-emerald-300 text-xs font-medium px-3 py-2 rounded-xl text-center">
+            Ваша ставка лидирует
+          </div>
+        )}
+
+        {canTrade && <TradeForm lot={data} leading={leading} onDone={handleTradeDone} />}
+
+        {me?.id === data.seller.id && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={cancel}
+            className="w-full py-2 px-4 rounded-lg bg-red-950/60 hover:bg-red-900/80 border border-red-800/70 text-red-300 text-sm font-medium transition"
+          >
+            {busy ? 'Отмена…' : 'Отменить лот'}
+          </button>
+        )}
+      </div>
     </ItemDetails>
   )
 }
@@ -105,33 +135,54 @@ function TradeForm({
   }
 
   return (
-    <form onSubmit={submit}>
+    <form
+      onSubmit={submit}
+      className="bg-[#0e0f11] border border-zinc-800 rounded-xl p-3.5 flex flex-col gap-3"
+    >
       {lot.bid_price !== null && (
-        <>
-          <input
-            inputMode="numeric"
-            aria-label="Сумма ставки"
-            placeholder={`от ${lot.bid_price}`}
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-          />
-          <button type="submit" disabled={busy || problem !== null}>
-            сделать ставку
-          </button>
-          {problem && <small>{problem}</small>}
-        </>
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-zinc-400">Текущая ставка:</span>
+            <span className="font-mono font-semibold text-zinc-200">{formatMoney(lot.bid_price)}</span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              inputMode="numeric"
+              aria-label="Сумма ставки"
+              placeholder={`от ${lot.bid_price}`}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              className="flex-1 min-w-0 font-mono text-sm py-2"
+            />
+            <button
+              type="submit"
+              disabled={busy || problem !== null}
+              className="px-3.5 py-2 rounded-lg bg-[#1c1d21] hover:bg-zinc-800 border border-zinc-700 text-zinc-100 text-xs font-semibold shrink-0 capitalize transition"
+            >
+              Сделать ставку
+            </button>
+          </div>
+
+          {problem && <small className="text-xs text-red-400">{problem}</small>}
+        </div>
       )}
+
       {lot.buyout_price !== null && (
-        <>
+        <div className={`flex flex-col gap-1.5 ${lot.bid_price !== null ? 'pt-3 border-t border-zinc-800/80' : ''}`}>
           <button
             type="button"
             disabled={busy || balance < lot.buyout_price}
             onClick={() => run(() => lotApi.buyout(lot.id))}
+            className="w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-sm capitalize transition flex items-center justify-center gap-2"
           >
-            выкупить лот
+            <span>Выкупить лот</span>
+            <span className="font-mono font-bold">({formatMoney(lot.buyout_price)})</span>
           </button>
-          {balance < lot.buyout_price && <small>Не хватает средств для выкупа</small>}
-        </>
+          {balance < lot.buyout_price && (
+            <small className="text-xs text-red-400 text-center">Не хватает средств для выкупа</small>
+          )}
+        </div>
       )}
     </form>
   )

@@ -33,30 +33,76 @@ export default function ItemFormPage() {
   const dictionaries = useLoad(isAdmin ? 'dictionaries' : null, loadDictionaries)
   const item = useLoad(isAdmin && itemId ? `admin-item-${itemId}` : null, () => itemApi.adminGet(itemId!))
 
-  if (loading) return <p>Загрузка…</p>
-  if (!isAdmin) return <p>Редактировать справочник может только администратор.</p>
+  if (loading) {
+    return (
+      <div className="bg-[#151619] border border-[#222428] rounded-xl p-12 text-center text-zinc-500 text-sm">
+        Загрузка…
+      </div>
+    )
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="bg-[#151619] border border-[#222428] rounded-xl p-6 text-zinc-400 text-sm">
+        Редактировать справочник может только администратор.
+      </div>
+    )
+  }
+
   const error = dictionaries.error ?? item.error
-  if (error) return <p role="alert">{error}</p>
-  if (!dictionaries.data || (itemId && !item.data)) return <p>Загрузка…</p>
+  if (error) {
+    return (
+      <p role="alert" className="bg-red-950/50 border border-red-800/60 text-red-300 px-4 py-3 rounded-xl text-sm">
+        {error}
+      </p>
+    )
+  }
+
+  if (!dictionaries.data || (itemId && !item.data)) {
+    return (
+      <div className="bg-[#151619] border border-[#222428] rounded-xl p-12 text-center text-zinc-500 text-sm">
+        Загрузка…
+      </div>
+    )
+  }
 
   return (
-    <>
-      <Link to="/catalog">К справочнику</Link>
-      <ItemForm key={formNumber} initial={item.data} data={dictionaries.data} />
-      {!itemId && (
-        <button type="button" onClick={() => setFormNumber(formNumber + 1)}>
-          Очистить форму для следующего предмета
-        </button>
-      )}
-      <Dictionaries data={dictionaries.data} onChanged={dictionaries.reload} />
-    </>
+    <div className="flex flex-col gap-6">
+      <div>
+        <Link
+          to="/catalog"
+          className="inline-flex items-center gap-2 text-sm font-medium text-zinc-400 hover:text-amber-400 transition"
+        >
+          ← К справочнику
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7 flex flex-col gap-4">
+          <ItemForm key={formNumber} initial={item.data} data={dictionaries.data} />
+          {!itemId && (
+            <button
+              type="button"
+              onClick={() => setFormNumber(formNumber + 1)}
+              className="w-full py-2.5 px-4 rounded-xl bg-[#151619] hover:bg-zinc-800 border border-[#222428] text-zinc-300 text-sm font-medium transition"
+            >
+              Очистить форму для следующего предмета
+            </button>
+          )}
+        </div>
+
+        <div className="lg:col-span-5 bg-[#151619] border border-[#222428] rounded-xl p-5">
+          <Dictionaries data={dictionaries.data} onChanged={dictionaries.reload} />
+        </div>
+      </div>
+    </div>
   )
 }
 
 type Row = { key: number; name: string; value: string }
 
 function ItemForm({ initial, data }: { initial?: ItemRead; data: DictionaryData }) {
-  const [saved, setSaved] = useState(initial) // после первого сохранения форма редактирует созданный предмет
+  const [saved, setSaved] = useState(initial)
   const [name, setName] = useState(initial?.name ?? '')
   const [itemType, setItemType] = useState<ItemType>(initial?.item_type ?? 'regular')
   const [rarityId, setRarityId] = useState(initial?.rarity_id ?? 0)
@@ -72,7 +118,8 @@ function ItemForm({ initial, data }: { initial?: ItemRead; data: DictionaryData 
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const setRow = (key: number, patch: Partial<Row>) => setRows(rows.map((r) => (r.key === key ? { ...r, ...patch } : r)))
+  const setRow = (key: number, patch: Partial<Row>) =>
+    setRows(rows.map((r) => (r.key === key ? { ...r, ...patch } : r)))
 
   function buildProperties(): Properties {
     const filled = rows.filter((r) => r.name.trim() || r.value.trim())
@@ -83,7 +130,7 @@ function ItemForm({ initial, data }: { initial?: ItemRead; data: DictionaryData 
     if (itemType === 'currency_coupon') {
       const value = parsePrice(amount)
       if (value === null || Number.isNaN(value)) throw new Error('Номинал купона - целое положительное число')
-      properties.amount = value // бэкенд требует именно число
+      properties.amount = value
     }
     return properties
   }
@@ -104,7 +151,6 @@ function ItemForm({ initial, data }: { initial?: ItemRead; data: DictionaryData 
       }
       const item = saved ? await itemApi.update(saved.id, payload) : await itemApi.create(payload)
       setSaved(item)
-      // Иконка загружается отдельным запросом, когда у предмета уже есть id
       if (icon) {
         setSaved(await itemApi.uploadIcon(item.id, icon))
         setIcon(null)
@@ -119,89 +165,155 @@ function ItemForm({ initial, data }: { initial?: ItemRead; data: DictionaryData 
   }
 
   return (
-    <form onSubmit={submit}>
-      <h1>{saved ? 'Редактирование предмета' : 'Новый предмет'}</h1>
-      {saved && <img src={assetUrl(saved.icon)} alt="Текущая иконка" width={128} height={128} />}
-      <label>
-        Иконка
-        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => setIcon(e.target.files?.[0] ?? null)} />
+    <form
+      onSubmit={submit}
+      className="bg-[#151619] border border-[#222428] rounded-xl p-6 flex flex-col gap-4"
+    >
+      <h1 className="m-0">{saved ? 'Редактирование предмета' : 'Новый предмет'}</h1>
+
+      {saved && (
+        <div className="w-32 h-32 bg-[#0e0f11] border border-zinc-800 rounded-xl p-3 flex items-center justify-center">
+          <img
+            src={assetUrl(saved.icon)}
+            alt="Текущая иконка"
+            width={128}
+            height={128}
+            className="max-h-full max-w-full object-contain"
+          />
+        </div>
+      )}
+
+      <label className="flex flex-col gap-1.5 text-sm text-zinc-400">
+        <span>Иконка</span>
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          onChange={(e) => setIcon(e.target.files?.[0] ?? null)}
+          className="file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-zinc-200 hover:file:bg-zinc-700 cursor-pointer"
+        />
       </label>
-      <label>
-        Название
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} required />
+
+      <label className="flex flex-col gap-1.5 text-sm text-zinc-400">
+        <span>Название</span>
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} required className="w-full" />
       </label>
-      <label>
-        Назначение
-        <select value={itemType} onChange={(e) => setItemType(e.target.value as ItemType)}>
-          {Object.entries(itemTypes).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <label className="flex flex-col gap-1.5 text-sm text-zinc-400">
+          <span>Назначение</span>
+          <select value={itemType} onChange={(e) => setItemType(e.target.value as ItemType)} className="w-full">
+            {Object.entries(itemTypes).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-1.5 text-sm text-zinc-400">
+          <span>Редкость</span>
+          <select value={rarityId || ''} onChange={(e) => setRarityId(Number(e.target.value))} required className="w-full">
+            <option value="" disabled>
+              выберите…
             </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Редкость
-        <select value={rarityId || ''} onChange={(e) => setRarityId(Number(e.target.value))} required>
-          <option value="" disabled>
-            выберите…
-          </option>
-          {data.rarities.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.name}
+            {data.rarities.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-1.5 text-sm text-zinc-400">
+          <span>Тип</span>
+          <select value={classId || ''} onChange={(e) => setClassId(Number(e.target.value))} required className="w-full">
+            <option value="" disabled>
+              выберите…
             </option>
-          ))}
-        </select>
+            {data.groups.map((group) => (
+              <optgroup key={group.id} label={group.name}>
+                {data.classes
+                  .filter((c) => c.group_id === group.id)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <label className="flex flex-col gap-1.5 text-sm text-zinc-400">
+        <span>Описание</span>
+        <textarea
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          maxLength={255}
+          rows={3}
+          className="w-full resize-y"
+        />
       </label>
-      <label>
-        Тип
-        <select value={classId || ''} onChange={(e) => setClassId(Number(e.target.value))} required>
-          <option value="" disabled>
-            выберите…
-          </option>
-          {data.groups.map((group) => (
-            <optgroup key={group.id} label={group.name}>
-              {data.classes
-                .filter((c) => c.group_id === group.id)
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-            </optgroup>
-          ))}
-        </select>
-      </label>
-      <label>
-        Описание
-        <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={255} />
-      </label>
+
       {itemType === 'currency_coupon' && (
-        <label>
-          Номинал купона
-          <input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+        <label className="flex flex-col gap-1.5 text-sm text-zinc-400">
+          <span>Номинал купона</span>
+          <input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required className="w-full" />
         </label>
       )}
 
-      <fieldset>
-        <legend>Характеристики</legend>
+      <fieldset className="border border-zinc-800 rounded-xl p-4 flex flex-col gap-3">
+        <legend className="px-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+          Характеристики
+        </legend>
+
         {rows.map((row) => (
-          <div key={row.key}>
-            <input placeholder="Характеристика" value={row.name} onChange={(e) => setRow(row.key, { name: e.target.value })} />
-            <input placeholder="Значение" value={row.value} onChange={(e) => setRow(row.key, { value: e.target.value })} />
-            <button type="button" onClick={() => setRows(rows.filter((r) => r.key !== row.key))}>
+          <div key={row.key} className="flex items-center gap-2">
+            <input
+              placeholder="Характеристика"
+              value={row.name}
+              onChange={(e) => setRow(row.key, { name: e.target.value })}
+              className="flex-1 min-w-0"
+            />
+            <input
+              placeholder="Значение"
+              value={row.value}
+              onChange={(e) => setRow(row.key, { value: e.target.value })}
+              className="flex-1 min-w-0"
+            />
+            <button
+              type="button"
+              onClick={() => setRows(rows.filter((r) => r.key !== row.key))}
+              className="px-3 py-2 rounded-lg bg-red-950/50 hover:bg-red-900/70 border border-red-800/60 text-red-300 text-xs font-medium shrink-0 transition"
+            >
               Убрать
             </button>
           </div>
         ))}
-        <button type="button" onClick={() => setRows([...rows, { key: Math.max(-1, ...rows.map((r) => r.key)) + 1, name: '', value: '' }])}>
-          Добавить характеристику
+
+        <button
+          type="button"
+          onClick={() =>
+            setRows([...rows, { key: Math.max(-1, ...rows.map((r) => r.key)) + 1, name: '', value: '' }])
+          }
+          className="self-start px-3 py-1.5 rounded-lg bg-[#1c1d21] hover:bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-medium transition"
+        >
+          + Добавить характеристику
         </button>
       </fieldset>
 
-      {message && <p role="status">{message}</p>}
-      <button type="submit" disabled={busy}>
-        Сохранить предмет
+      {message && (
+        <p
+          role="status"
+          className="bg-emerald-950/50 border border-emerald-800/60 text-emerald-300 px-4 py-3 rounded-xl text-sm"
+        >
+          {message}
+        </p>
+      )}
+
+      <button type="submit" disabled={busy} className="w-full py-2.5">
+        {busy ? 'Сохранение…' : 'Сохранить предмет'}
       </button>
     </form>
   )

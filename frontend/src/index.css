@@ -1,7 +1,49 @@
-/*
- * Tailwind подключён без preflight (сброса стилей браузера): пока оформления нет,
- * кнопки, списки и заголовки должны оставаться различимыми.
- * Когда начнёте стилизацию, замените две строки ниже на: @import "tailwindcss";
- */
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);
+@import "tailwindcss";
+
+
+@layer base {
+  body {
+    @apply bg-[#09090b] text-zinc-100 antialiased selection:bg-amber-500 selection:text-zinc-950;
+  }
+
+  h1 {
+    @apply text-2xl font-bold text-white mb-4;
+  }
+  h2 {
+    @apply text-xl font-semibold text-zinc-200 mb-3;
+  }
+  h3 {
+    @apply text-lg font-medium text-zinc-300 mb-2;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  select,
+  textarea {
+    @apply bg-[#0e0f11] border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-amber-500/70 transition-colors;
+  }
+
+  button {
+    @apply cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  button:not([class]) {
+    @apply bg-[#1c1d21] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 px-3 py-1.5 rounded-lg text-sm font-medium;
+  }
+
+  button[type="submit"]:not([class]) {
+    @apply bg-amber-500 hover:bg-amber-400 text-zinc-950 border-transparent font-semibold px-4 py-2 rounded-lg;
+  }
+}
+
+
+
+/*Расположение "две трети / треть"*/
+main:has(> section):has(> aside) {
+  @apply grid grid-cols-1 lg:grid-cols-3 gap-6 items-start;
+}
+main > section {
+  @apply lg:col-span-2;
+}
+main > aside {
+  @apply lg:col-span-1;
+}

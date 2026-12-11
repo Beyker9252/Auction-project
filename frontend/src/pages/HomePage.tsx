@@ -40,16 +40,43 @@ export default function HomePage() {
 
   return (
     <>
-      <section aria-label="Лоты">
-        <FilterBar filters={filters} onChange={setFilters} />
-        <SortBar sort={sort} onChange={setSort} />
-        {message && <p role="status">{message}</p>}
-        {lots.error && <p role="alert">{lots.error}</p>}
-        {!lots.data && !lots.error && <p>Загрузка…</p>}
+      <section aria-label="Лоты" className="flex flex-col gap-4">
+        <div className="bg-[#151619] border border-[#222428] rounded-xl p-4 flex flex-col gap-3">
+          <FilterBar filters={filters} onChange={setFilters} />
+          <div className="border-t border-zinc-800/80 pt-3">
+            <SortBar sort={sort} onChange={setSort} />
+          </div>
+        </div>
+
+        {message && (
+          <p
+            role="status"
+            className="bg-emerald-950/50 border border-emerald-800/60 text-emerald-300 px-4 py-3 rounded-xl text-sm"
+          >
+            {message}
+          </p>
+        )}
+
+        {lots.error && (
+          <p
+            role="alert"
+            className="bg-red-950/50 border border-red-800/60 text-red-300 px-4 py-3 rounded-xl text-sm"
+          >
+            {lots.error}
+          </p>
+        )}
+
+        {!lots.data && !lots.error && (
+          <div className="bg-[#151619] border border-[#222428] rounded-xl p-12 text-center text-zinc-500 text-sm">
+            Загрузка лотов…
+          </div>
+        )}
+
         {lots.data && <LotList lots={visible} selectedId={selectedId} onSelect={select} />}
       </section>
+
       {selected && (
-        <aside>
+        <aside className="lg:sticky lg:top-22 h-fit bg-[#151619] border border-[#222428] rounded-xl p-5 shadow-xl">
           <LotDetails key={selected.id} lot={selected} onDone={done} />
         </aside>
       )}

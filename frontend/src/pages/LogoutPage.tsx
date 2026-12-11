@@ -6,5 +6,12 @@ import { useAuth } from '../auth/AuthContext.tsx'
 export default function LogoutPage() {
   const { me, logout } = useAuth()
   useEffect(logout, [logout])
-  return me ? <p>Выход…</p> : <Navigate to="/" replace />
+  return me ? (
+    <div className="bg-[#151619] border border-[#222428] rounded-xl p-12 text-center text-zinc-500 text-sm max-w-md mx-auto mt-8">
+      Выход…
+    </div>
+  ) : (
+    <Navigate to="/" replace />
+  )
 }
+

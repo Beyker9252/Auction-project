@@ -37,12 +37,28 @@ export default function SortBar({ sort, keys = ['name', 'date', 'bid_price', 'bu
     onChange(key === sort.key ? { key, asc: { ...sort.asc, [key]: !sort.asc[key] } } : { ...sort, key })
 
   return (
-    <div role="group" aria-label="Сортировка">
-      {keys.map((key) => (
-        <button key={key} type="button" aria-pressed={sort.key === key} onClick={() => click(key)}>
-          {sort.key === key ? <strong>{labels[key]}</strong> : labels[key]} {sort.asc[key] ? '↑' : '↓'}
-        </button>
-      ))}
+    <div role="group" aria-label="Сортировка" className="flex flex-wrap items-center gap-2">
+      <span className="text-xs text-zinc-500 mr-1">Сортировка:</span>
+      {keys.map((key) => {
+        const active = sort.key === key
+        return (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={active}
+            onClick={() => click(key)}
+            className={`px-3 py-1.5 rounded-lg text-xs border transition inline-flex items-center gap-1.5 capitalize ${
+              active
+                ? 'bg-amber-500/15 border-amber-500/60 text-amber-400 font-semibold'
+                : 'bg-[#0e0f11] hover:bg-zinc-800 border-zinc-800/90 text-zinc-400 hover:text-zinc-200 font-medium'
+            }`}
+          >
+            <span>{labels[key]}</span>
+            <span className="font-mono text-[11px]">{sort.asc[key] ? '↑' : '↓'}</span>
+          </button>
+        )
+      })}
     </div>
   )
 }
+

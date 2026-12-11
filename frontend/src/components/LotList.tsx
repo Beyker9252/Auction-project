@@ -13,12 +13,19 @@ interface Props {
 export default function LotList({ lots, selectedId, onSelect }: Props) {
   const { me } = useAuth()
   const now = useNow()
-  //Истекшие лоты скрываются сразу, не дожидаясь следующего опроса сервера
+  // Истекшие лоты скрываются сразу, не дожидаясь следующего опроса сервера
   const alive = lots.filter((lot) => parseUtc(lot.date) > now)
 
-  if (alive.length === 0) return <p>Лотов нет</p>
+  if (alive.length === 0) {
+    return (
+      <div className="bg-[#151619] border border-[#222428] rounded-xl p-12 text-center text-zinc-500 text-sm">
+        Лотов нет
+      </div>
+    )
+  }
+
   return (
-    <ul>
+    <ul className="flex flex-col gap-2.5">
       {alive.map((lot) => (
         <LotRow
           key={lot.id}
@@ -32,3 +39,4 @@ export default function LotList({ lots, selectedId, onSelect }: Props) {
     </ul>
   )
 }
+

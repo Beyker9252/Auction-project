@@ -94,75 +94,142 @@ export default function InventoryPage() {
     }
   }
 
-  if (owner.error) return <p role="alert">{owner.error}</p>
+  if (owner.error) {
+    return (
+      <p role="alert" className="bg-red-950/50 border border-red-800/60 text-red-300 px-4 py-3 rounded-xl text-sm">
+        {owner.error}
+      </p>
+    )
+  }
 
   return (
     <>
-      <section aria-label="Инвентарь">
-        <h1>
-          Инвентарь: <Link to={`/profile/${userId}`}>{owner.data?.username ?? userId}</Link>
-        </h1>
-        {message && <p role="status">{message}</p>}
+      <section aria-label="Инвентарь" className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
+          <h1 className="m-0">
+            Инвентарь:{' '}
+            <Link to={`/profile/${userId}`} className="text-amber-400 hover:text-amber-300 transition">
+              {owner.data?.username ?? userId}
+            </Link>
+          </h1>
 
-        <h2>Действующие лоты</h2>
-        {lots.error && <p role="alert">{lots.error}</p>}
-        {lots.data && <LotList lots={lots.data} selectedId={selectedLot?.id ?? null} onSelect={(lotId) => select({ lotId })} />}
+          {message && (
+            <p
+              role="status"
+              className="bg-emerald-950/50 border border-emerald-800/60 text-emerald-300 px-4 py-3 rounded-xl text-sm"
+            >
+              {message}
+            </p>
+          )}
+        </div>
 
-        <h2>Предметы</h2>
-        <FilterBar filters={filters} onChange={setFilters} />
-        <SortBar sort={sort} keys={['name', 'rarity', 'item_class']} onChange={setSort} />
-        {slots.error && <p role="alert">{slots.error}</p>}
-        {slots.data && visible.length === 0 && <p>Предметов нет</p>}
-        <ul>
-          {visible.map((slot, index) => (
-            //один предмет - одна ячейка
-            //id слота у одинаковых предметов повторяется
-            <ItemRow
-              key={`${slot.id}-${index}`}
-              item={slot.item}
-              selected={selectedSlot?.index === index}
-              onSelect={() => select({ index, slotId: slot.id })}
+        {/* Блок действующих лотов пользователя */}
+        <div className="flex flex-col gap-3">
+          <h2 className="m-0 text-lg font-semibold text-zinc-200">Действующие лоты</h2>
+          {lots.error && (
+            <p role="alert" className="bg-red-950/50 border border-red-800/60 text-red-300 px-4 py-3 rounded-xl text-sm">
+              {lots.error}
+            </p>
+          )}
+          {lots.data && (
+            <LotList
+              lots={lots.data}
+              selectedId={selectedLot?.id ?? null}
+              onSelect={(lotId) => select({ lotId })}
             />
-          ))}
-        </ul>
+          )}
+        </div>
+
+        {/* Блок предметов в инвентаре */}
+        <div className="flex flex-col gap-4 pt-4 border-t border-zinc-800/80">
+          <h2 className="m-0 text-lg font-semibold text-zinc-200">Предметы</h2>
+
+          <div className="bg-[#151619] border border-[#222428] rounded-xl p-4 flex flex-col gap-3">
+            <FilterBar filters={filters} onChange={setFilters} />
+            <div className="border-t border-zinc-800/80 pt-3">
+              <SortBar sort={sort} keys={['name', 'rarity', 'item_class']} onChange={setSort} />
+            </div>
+          </div>
+
+          {slots.error && (
+            <p role="alert" className="bg-red-950/50 border border-red-800/60 text-red-300 px-4 py-3 rounded-xl text-sm">
+              {slots.error}
+            </p>
+          )}
+
+          {slots.data && visible.length === 0 && (
+            <div className="bg-[#151619] border border-[#222428] rounded-xl p-12 text-center text-zinc-500 text-sm">
+              Предметов нет
+            </div>
+          )}
+
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {visible.map((slot, index) => (
+              <ItemRow
+                key={`${slot.id}-${index}`}
+                item={slot.item}
+                selected={selectedSlot?.index === index}
+                onSelect={() => select({ index, slotId: slot.id })}
+              />
+            ))}
+          </ul>
+        </div>
       </section>
 
       {selectedLot && (
-        <aside>
+        <aside className="lg:sticky lg:top-22 h-fit bg-[#151619] border border-[#222428] rounded-xl p-5 shadow-xl">
           <LotDetails key={selectedLot.id} lot={selectedLot} onDone={done} />
         </aside>
       )}
 
       {selectedSlot && (
-        <aside>
-          {detail.error && <p role="alert">{detail.error}</p>}
+        <aside className="lg:sticky lg:top-22 h-fit bg-[#151619] border border-[#222428] rounded-xl p-5 shadow-xl">
+          {detail.error && (
+            <p role="alert" className="bg-red-950/50 border border-red-800/60 text-red-300 px-4 py-3 rounded-xl text-sm">
+              {detail.error}
+            </p>
+          )}
           {detail.data && (
             <ItemDetails item={detail.data.item}>
               {isOwn && (
-                <div key={`${selectedSlot.index}-${selectedSlot.slotId}`}>
+                <div
+                  key={`${selectedSlot.index}-${selectedSlot.slotId}`}
+                  className="mt-4 pt-4 border-t border-zinc-800 flex flex-col gap-3"
+                >
                   {detail.data.is_transferable ? (
                     <CreateLotForm slotId={selectedSlot.slotId} onDone={done} />
                   ) : (
-                    <p>Этот предмет нельзя выставить на аукцион</p>
+                    <p className="text-xs text-zinc-500 bg-[#0e0f11] border border-zinc-800/80 rounded-lg px-3 py-2 text-center">
+                      Этот предмет нельзя выставить на аукцион
+                    </p>
                   )}
-                  {detail.data.item.is_usable && (
+
+                  <div className="flex items-center gap-2">
+                    {detail.data.item.is_usable && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => run(() => inventoryApi.use(selectedSlot.slotId))}
+                        className="flex-1 py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-sm transition"
+                      >
+                        Использовать
+                      </button>
+                    )}
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() => run(() => inventoryApi.use(selectedSlot.slotId))}
+                      onClick={() => {
+                        if (window.confirm('Выбросить предмет безвозвратно?')) {
+                          void run(() => inventoryApi.drop(selectedSlot.slotId))
+                        }
+                      }}
+                      className={`${
+                        detail.data.item.is_usable ? 'px-3' : 'w-full'
+                      } py-2 rounded-lg bg-red-950/60 hover:bg-red-900/80 border border-red-800/70 text-red-300 text-sm font-medium transition`}
                     >
-                      Использовать
+                      Выбросить
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                      if (window.confirm('Выбросить предмет безвозвратно?')) void run(() => inventoryApi.drop(selectedSlot.slotId))
-                    }}
-                  >
-                    Выбросить
-                  </button>
+                  </div>
                 </div>
               )}
             </ItemDetails>
