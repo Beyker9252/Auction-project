@@ -120,6 +120,22 @@ def seed_messages(session: Session) -> None:
         session.add(Message(id=msg["id"], head=msg["head"], body=msg["body"]))
 
 
+def seed_admin(session: Session) -> None:
+    admin_user = User(
+        username="admin",
+        password_hash=password_hasher.hash("admin"),
+        balance=0,
+        is_admin=True,
+    )
+    admin_user.profile = Profile(
+        about="Администратор",
+        avatar=DEFAULT_AVATAR_PATH,
+    )
+    session.add(admin_user)
+    print("\nСозданные учетные записи:")
+    print("[ADMIN] Логин: admin | Пароль: admin")
+
+
 def seed_project_data(session: Session) -> None:
     for grp in GROUPS_DATA:
         session.add(Group(id=grp["id"], name=grp["name"]))
@@ -174,19 +190,6 @@ def seed_project_data(session: Session) -> None:
             item_kwargs["id"] = item["id"]
 
         session.add(Item(**item_kwargs))
-    admin_user = User(
-        username="admin",
-        password_hash=password_hasher.hash("admin"),
-        balance=0,
-        is_admin=True,
-    )
-    admin_user.profile = Profile(
-        about="Администратор",
-        avatar=DEFAULT_AVATAR_PATH,
-    )
-    session.add(admin_user)
-    print("\nСозданные учетные записи:")
-    print(f"[ADMIN] Логин: admin | Пароль: admin")
 
 
 def seed_bots_and_activity(session: Session) -> None:
@@ -273,8 +276,8 @@ def seed_bots_and_activity(session: Session) -> None:
                 )
             )
 
-        #Создание от 4 до 10 записей в истории торговли между ботами
-        history_count = random.randint(4, 10)
+        #Создание от 24 до 56 записей в истории торговли между ботами
+        history_count = random.randint(24, 56)
         for _ in range(history_count):
             hist_item = random.choice(regular_items)
             buyer = random.choice(other_bots) if other_bots else bot
@@ -303,6 +306,7 @@ def init_minimal() -> None:
     recreate_database()
     with Session(engine) as session:
         seed_messages(session)
+        seed_admin(session)
         session.commit()
     print("База данных перезаписана и готова к работе")
 
@@ -316,6 +320,7 @@ def init_full_project() -> None:
         recreate_database()
         with Session(engine) as session:
             seed_messages(session)
+            seed_admin(session)
             seed_project_data(session)
             session.commit()
         print("База данных перезаписана и готова к работе!")
@@ -332,6 +337,7 @@ def init_project_with_bots() -> None:
         recreate_database()
         with Session(engine) as session:
             seed_messages(session)
+            seed_admin(session)
             seed_project_data(session)
             session.flush()
             seed_bots_and_activity(session)

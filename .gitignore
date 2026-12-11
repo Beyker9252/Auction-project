@@ -11,3 +11,8 @@ backend/.venv
 backend/exampleData/__pycache__
 backend/exampleData/icons/*.jpeg
 backend/exampleData/avatars/*.jpeg
+backend/static/icons/*.jpeg
+!backend/static/icons/default.jpeg
+backend/static/avatars/*.jpeg
+!backend/static/avatars/default.jpeg
+frontend/node_modules
